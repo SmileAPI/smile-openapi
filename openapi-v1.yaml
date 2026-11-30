@@ -10064,6 +10064,17 @@ paths:
         - `countryCode` is required and must be a valid ISO country code.
 
         - `footprintItemsTimeout` is optional, in seconds, between 1 and 30.
+        Defaults to `10`.
+
+
+        ### Response Fields
+
+
+        Response `items` use the field names documented in the [Footprints
+        (Beta) Data
+        Dictionary](https://docs.getsmileapi.com/reference/data-dictionary-footprints-beta).
+        Each item contains `name`, `value`, and `valueType`; `value` is `null`
+        when there is no data.
 
 
         ### Sandbox Test Values
@@ -10127,7 +10138,7 @@ paths:
                         - name: email.domainAgeDays
                           value: '6800'
                           valueType: NUMBER
-                        - name: email.tenure
+                        - name: email.estimatedTenure
                           value: '6800'
                           valueType: NUMBER
       requestBody:
@@ -10186,6 +10197,17 @@ paths:
         - `countryCode` is required and must be a valid ISO country code.
 
         - `footprintItemsTimeout` is optional, in seconds, between 1 and 30.
+        Defaults to `10`.
+
+
+        ### Response Fields
+
+
+        Response `items` use the field names documented in the [Footprints
+        (Beta) Data
+        Dictionary](https://docs.getsmileapi.com/reference/data-dictionary-footprints-beta).
+        Each item contains `name`, `value`, and `valueType`; `value` is `null`
+        when there is no data.
 
 
         ### Sandbox Test Values
@@ -10240,7 +10262,7 @@ paths:
                         - name: email.registeredProfilesCount
                           value: '5'
                           valueType: NUMBER
-                        - name: email.profileRichnessIndex
+                        - name: email.profileDetailScore
                           value: '3'
                           valueType: NUMBER
                         - name: email.registeredGlobalProfilesRatio
@@ -10305,6 +10327,17 @@ paths:
         - `countryCode` is required and must be a valid ISO country code.
 
         - `footprintItemsTimeout` is optional, in seconds, between 1 and 30.
+        Defaults to `10`.
+
+
+        ### Response Fields
+
+
+        Response `items` use the field names documented in the [Footprints
+        (Beta) Data
+        Dictionary](https://docs.getsmileapi.com/reference/data-dictionary-footprints-beta).
+        Each item contains `name`, `value`, and `valueType`; `value` is `null`
+        when there is no data.
 
 
         ### Sandbox Test Values
@@ -10361,7 +10394,7 @@ paths:
                         - name: email.registeredProfilesCount
                           value: '5'
                           valueType: NUMBER
-                        - name: email.profileRichnessIndex
+                        - name: email.profileDetailScore
                           value: '3'
                           valueType: NUMBER
                         - name: email.ecommerceAmazonRegistered
@@ -10424,6 +10457,17 @@ paths:
         - `countryCode` is required and must be a valid ISO country code.
 
         - `footprintItemsTimeout` is optional, in seconds, between 1 and 30.
+        Defaults to `10`.
+
+
+        ### Response Fields
+
+
+        Response `items` use the field names documented in the [Footprints
+        (Beta) Data
+        Dictionary](https://docs.getsmileapi.com/reference/data-dictionary-footprints-beta).
+        Each item contains `name`, `value`, and `valueType`; `value` is `null`
+        when there is no data.
 
 
         ### Sandbox Test Values
@@ -10480,7 +10524,7 @@ paths:
                         - name: mobile.carrierType
                           value: MNO_MAJOR
                           valueType: STRING
-                        - name: mobile.networkStabilityIndex
+                        - name: mobile.lineStabilityScore
                           value: '5'
                           valueType: NUMBER
                         - name: mobile.portedRecently
@@ -10543,6 +10587,17 @@ paths:
         - `countryCode` is required and must be a valid ISO country code.
 
         - `footprintItemsTimeout` is optional, in seconds, between 1 and 30.
+        Defaults to `10`.
+
+
+        ### Response Fields
+
+
+        Response `items` use the field names documented in the [Footprints
+        (Beta) Data
+        Dictionary](https://docs.getsmileapi.com/reference/data-dictionary-footprints-beta).
+        Each item contains `name`, `value`, and `valueType`; `value` is `null`
+        when there is no data.
 
 
         ### Sandbox Test Values
@@ -10596,7 +10651,7 @@ paths:
                         - name: mobile.registeredProfilesCount
                           value: '5'
                           valueType: NUMBER
-                        - name: mobile.profileRichnessIndex
+                        - name: mobile.profileDetailScore
                           value: '3'
                           valueType: NUMBER
                         - name: mobile.messagingWhatsappRegistered
@@ -10659,6 +10714,17 @@ paths:
         - `countryCode` is required and must be a valid ISO country code.
 
         - `footprintItemsTimeout` is optional, in seconds, between 1 and 30.
+        Defaults to `10`.
+
+
+        ### Response Fields
+
+
+        Response `items` use the field names documented in the [Footprints
+        (Beta) Data
+        Dictionary](https://docs.getsmileapi.com/reference/data-dictionary-footprints-beta).
+        Each item contains `name`, `value`, and `valueType`; `value` is `null`
+        when there is no data.
 
 
         ### Sandbox Test Values
@@ -10715,7 +10781,7 @@ paths:
                         - name: mobile.registeredProfilesCount
                           value: '5'
                           valueType: NUMBER
-                        - name: mobile.profileRichnessIndex
+                        - name: mobile.profileDetailScore
                           value: '3'
                           valueType: NUMBER
       requestBody:
@@ -10777,6 +10843,50 @@ paths:
         - `countryCode` is required and must be a valid ISO country code.
 
         - `footprintItemsTimeout` is optional, in seconds, between 1 and 30.
+        Defaults to `10`.
+
+
+        ### Response Fields
+
+
+        Response `items` use the field names documented in the [Footprints
+        (Beta) Data
+        Dictionary](https://docs.getsmileapi.com/reference/data-dictionary-footprints-beta).
+        Each item contains `name`, `value`, and `valueType`; `value` is `null`
+        when there is no data.
+
+
+        ### Reason Code Items
+
+
+        `analysis.fraudRiskReasonCodes` is an `ARRAY`. Each entry describes one
+        reason code with the following fields:
+
+
+        ```json
+
+        {
+          "code": "EM-013-5",
+          "description": "Email address was first observed a very long time ago",
+          "effect": "reduced_risk",
+          "impactLevel": "low",
+          "itemName": "email.presenceFirstObservedDays"
+        }
+
+        ```
+
+
+        - `code` is the reason code.
+
+        - `description` is the customer-facing explanation.
+
+        - `effect` is `increased_risk`, `reduced_risk`, or `null`.
+
+        - `impactLevel` is the impact level.
+
+        - `itemName` is the item name.
+
+        - All fields are returned as part of the reason-code array.
 
 
         ### Sandbox Test Values
@@ -10835,13 +10945,13 @@ paths:
                         - name: analysis.fraudRiskReasonCodes
                           value: '[]'
                           valueType: ARRAY
-                        - name: mobile.networkActivityLifetimeDays
+                        - name: mobile.presenceSpanDays
                           value: '2'
                           valueType: NUMBER
-                        - name: mobile.networkActivityCount
+                        - name: mobile.presenceObservationCount
                           value: '12'
                           valueType: NUMBER
-                        - name: email.networkFirstSeenDays
+                        - name: email.presenceFirstObservedDays
                           value: '800'
                           valueType: NUMBER
       requestBody:
@@ -10860,6 +10970,164 @@ paths:
                     consentedWith: I agree to the terms and conditions.
                     consentTemplateId: null
                   templateId: tpl-footprint-score
+                  emailAddress: gpalomero1234@smileapi.io
+                  mobileNumber: '639559991234'
+                  countryCode: PH
+                  footprintItemsTimeout: 10
+  /beta/footprints/requestNetworkPresence:
+    post:
+      summary: Create a Network Presence Footprint object
+      operationId: create-beta-footprint-network-presence
+      description: >
+        ## Create a **Network Presence Footprint** object.
+
+
+        This endpoint requires the following mandatory parameters:  
+
+        - `consent`  
+
+        - `templateId`  
+
+        - `countryCode`  
+
+
+        At least one of `emailAddress` and `mobileNumber` must also be provided.
+
+
+        ### Supported Templates
+
+
+        | Template ID | Input Type | Required Parameters |
+
+        | --- | --- | --- |
+
+        | `tpl-footprint-networkpresence` | Email address, mobile number, or
+        both | `consent`, `templateId`, `countryCode`, and at least one of
+        `emailAddress` / `mobileNumber` |
+
+
+        ### Field Rules
+
+
+        - `emailAddress` is optional. When provided, it must be a valid email
+        address.
+
+        - `mobileNumber` is optional. When provided, it must start with the
+        country code, for example `639559991234`, and must not contain a leading
+        `0` or a `+`.
+
+        - `emailAddress` or `mobileNumber` must be provided; at least one of
+        them is required. When both are provided, the response contains both the
+        phone and the email network items.
+
+        - `countryCode` is required and must be a valid ISO country code.
+
+        - `footprintItemsTimeout` is optional, in seconds, between 1 and 30.
+        Defaults to `10`.
+
+
+        ### Response Fields
+
+
+        Response `items` use the field names documented in the [Footprints
+        (Beta) Data
+        Dictionary](https://docs.getsmileapi.com/reference/data-dictionary-footprints-beta).
+        Each item contains `name`, `value`, and `valueType`; `value` is `null`
+        when there is no data.
+
+
+        ### Sandbox Test Values
+
+
+        | Test Input | Expected Response |
+
+        | --- | --- |
+
+        | `emailAddress = gpalomero1234@smileapi.io`, `countryCode = PH` |
+        `resultCode = SUCCESS` |
+
+        | `mobileNumber = 639559991234`, `countryCode = PH` | `resultCode =
+        SUCCESS` |
+
+        | `emailAddress = gpalomero1234@smileapi.io`, `mobileNumber =
+        639559991234`, `countryCode = PH` | `resultCode = SUCCESS` |
+
+
+        For all other valid input combinations, if no mock data is matched, the
+        response will return:  
+
+        `resultCode = NO_DATA`, and no items will be included.
+      tags:
+        - Footprints (Beta)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BetaFootprintPostResponse'
+              examples:
+                tpl-footprint-networkpresence:
+                  value:
+                    code: OK
+                    message: Success!
+                    requestId: req-beta-networkpresence
+                    data:
+                      id: fp-beta-networkpresence
+                      createdAt: '2026-11-13T09:30:24Z'
+                      status: COMPLETED
+                      resultCode: SUCCESS
+                      resultMessage: null
+                      requestMeta:
+                        consent:
+                          type: Terms And Conditions
+                          version: '1.0'
+                          consentedAt: '2021-04-14T09:30:24Z'
+                          consentedWith: I agree to the terms and conditions.
+                          consentTemplateId: null
+                        templateId: tpl-footprint-networkpresence
+                        emailAddress: gpalomero1234@smileapi.io
+                        mobileNumber: '639559991234'
+                        countryCode: PH
+                        footprintItemsTimeout: 10
+                      items:
+                        - name: mobile.presenceIntensityScore
+                          value: '3'
+                          valueType: NUMBER
+                        - name: mobile.presenceSpanDays
+                          value: '2'
+                          valueType: NUMBER
+                        - name: mobile.presenceDistinctDaysCount
+                          value: '4'
+                          valueType: NUMBER
+                        - name: mobile.presenceObservationCount
+                          value: '12'
+                          valueType: NUMBER
+                        - name: mobile.presenceLast30dCount
+                          value: '0.5'
+                          valueType: NUMBER
+                        - name: email.presenceIntensityScore
+                          value: '2'
+                          valueType: NUMBER
+                        - name: email.presenceFirstObservedDays
+                          value: '800'
+                          valueType: NUMBER
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BetaFootprintTplNetworkPresencePostRequest'
+            examples:
+              tpl-footprint-networkpresence:
+                value:
+                  consent:
+                    type: Terms And Conditions
+                    version: '1.0'
+                    consentedAt: '2021-04-14T09:30:24Z'
+                    consentedWith: I agree to the terms and conditions.
+                    consentTemplateId: null
+                  templateId: tpl-footprint-networkpresence
                   emailAddress: gpalomero1234@smileapi.io
                   mobileNumber: '639559991234'
                   countryCode: PH
@@ -10915,7 +11183,7 @@ paths:
                             - name: email.domainAgeDays
                               value: '6800'
                               valueType: NUMBER
-                            - name: email.tenure
+                            - name: email.estimatedTenure
                               value: '6800'
                               valueType: NUMBER
       description: List all Footprints.
@@ -11008,7 +11276,7 @@ paths:
                         - name: email.domainAgeDays
                           value: '6800'
                           valueType: NUMBER
-                        - name: email.tenure
+                        - name: email.estimatedTenure
                           value: '6800'
                           valueType: NUMBER
   /links:
@@ -22988,6 +23256,7 @@ components:
           type: integer
           minimum: 1
           maximum: 30
+          default: 10
           description: >-
             Timeout in seconds for waiting for Footprint items. Items completed
             before the timeout are returned; the remaining items have a null
@@ -23019,6 +23288,7 @@ components:
           type: integer
           minimum: 1
           maximum: 30
+          default: 10
           description: >-
             Timeout in seconds for waiting for Footprint items. Items completed
             before the timeout are returned; the remaining items have a null
@@ -23050,6 +23320,7 @@ components:
           type: integer
           minimum: 1
           maximum: 30
+          default: 10
           description: >-
             Timeout in seconds for waiting for Footprint items. Items completed
             before the timeout are returned; the remaining items have a null
@@ -23082,6 +23353,7 @@ components:
           type: integer
           minimum: 1
           maximum: 30
+          default: 10
           description: >-
             Timeout in seconds for waiting for Footprint items. Items completed
             before the timeout are returned; the remaining items have a null
@@ -23114,6 +23386,7 @@ components:
           type: integer
           minimum: 1
           maximum: 30
+          default: 10
           description: >-
             Timeout in seconds for waiting for Footprint items. Items completed
             before the timeout are returned; the remaining items have a null
@@ -23146,6 +23419,7 @@ components:
           type: integer
           minimum: 1
           maximum: 30
+          default: 10
           description: >-
             Timeout in seconds for waiting for Footprint items. Items completed
             before the timeout are returned; the remaining items have a null
@@ -23185,6 +23459,50 @@ components:
           type: integer
           minimum: 1
           maximum: 30
+          default: 10
+          description: >-
+            Timeout in seconds for waiting for Footprint items. Items completed
+            before the timeout are returned; the remaining items have a null
+            value.
+          example: 10
+        consent:
+          $ref: '#/components/schemas/Consent'
+    BetaFootprintTplNetworkPresencePostRequest:
+      type: object
+      required:
+        - consent
+        - templateId
+        - countryCode
+      anyOf:
+        - required:
+            - emailAddress
+        - required:
+            - mobileNumber
+      properties:
+        emailAddress:
+          type: string
+          description: >-
+            Email address of the data subject. Optional when `mobileNumber` is
+            provided. Must be a valid email address.
+          example: gpalomero1234@smileapi.io
+        mobileNumber:
+          type: string
+          description: >-
+            Mobile number of the data subject. Optional when `emailAddress` is
+            provided. Must start with the country code, for example
+            639559991234, and must not contain a leading `0` or a `+`.
+          example: '639559991234'
+        countryCode:
+          $ref: '#/components/schemas/RefCountry'
+        templateId:
+          type: string
+          description: Fixed to `tpl-footprint-networkpresence`.
+          example: tpl-footprint-networkpresence
+        footprintItemsTimeout:
+          type: integer
+          minimum: 1
+          maximum: 30
+          default: 10
           description: >-
             Timeout in seconds for waiting for Footprint items. Items completed
             before the timeout are returned; the remaining items have a null
@@ -23201,6 +23519,7 @@ components:
         - $ref: '#/components/schemas/BetaFootprintTplPhoneSocialPostRequest'
         - $ref: '#/components/schemas/BetaFootprintTplPhonePostRequest'
         - $ref: '#/components/schemas/BetaFootprintTplScorePostRequest'
+        - $ref: '#/components/schemas/BetaFootprintTplNetworkPresencePostRequest'
       discriminator:
         propertyName: templateId
         mapping:
@@ -23211,6 +23530,7 @@ components:
           tpl-footprint-phonesocial: '#/components/schemas/BetaFootprintTplPhoneSocialPostRequest'
           tpl-footprint-phone: '#/components/schemas/BetaFootprintTplPhonePostRequest'
           tpl-footprint-score: '#/components/schemas/BetaFootprintTplScorePostRequest'
+          tpl-footprint-networkpresence: '#/components/schemas/BetaFootprintTplNetworkPresencePostRequest'
     BetaFootprintItem:
       type: object
       required:
