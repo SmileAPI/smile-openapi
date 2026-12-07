@@ -1,0 +1,29 @@
+{
+  "code": "OK",
+  "message": "Success",
+  "requestId": "7c2e1f3a-9b4d-4e5f-8a1b-2c3d4e5f6a7b",
+  "data": {
+    "id": "maw-c4e6a8d0f13b5d7f9a1c3e5b7d9f1a24",
+    "createdAt": "2026-11-27T04:09:47Z",
+    "status": "COMPLETED",
+    "resultCode": "NO_DATA",
+    "resultMessage": "Success!",
+    "type": "MAW5",
+    "requestMeta": {
+      "templateId": "tpl-maw5-001",
+      "countryCode": "ID",
+      "idType": "NATIONAL_ID",
+      "idNumber": "1610084912060003",
+      "consent": {
+        "type": "Terms And Conditions",
+        "version": 1.0,
+        "consentedWith": "I agree to the terms and conditions.",
+        "consentedAt": "2026-11-27T04:00:00Z",
+        "consentTemplateId": null
+      }
+    },
+    "maw3Items": [],
+    "maw2Items": [],
+    "maw5Items": []
+  }
+}

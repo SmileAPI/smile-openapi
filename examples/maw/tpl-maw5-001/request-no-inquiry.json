@@ -1,0 +1,13 @@
+{
+  "consent": {
+    "type": "Terms And Conditions",
+    "version": 1.0,
+    "consentedWith": "I agree to the terms and conditions.",
+    "consentedAt": "2026-11-27T04:00:00Z",
+    "consentTemplateId": null
+  },
+  "templateId": "tpl-maw5-001",
+  "countryCode": "ID",
+  "idType": "NATIONAL_ID",
+  "idNumber": "1610084912060003"
+}

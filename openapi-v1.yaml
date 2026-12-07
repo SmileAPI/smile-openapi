@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Smile API
-  version: 1.17.0
+  version: 1.18.0
   description: 'The Smile API provides employment and income data from a single API. '
   contact:
     name: Smile Technology Pte Ltd
@@ -11363,12 +11363,25 @@ paths:
     post:
       summary: Create Maw
       operationId: create-alpha-maw
-      description: >-
+      description: >
         ## Create a Maw2 object.  
 
         This endpoint requires **four mandatory parameters**:  
 
         `consent`, `mobileNumber`, `countryCode`, and `templateId`.
+
+
+        > **Scope:** the template table below describes the Maw2 endpoint `POST
+        /beta/maws/requestMaw2`.
+
+        > The Alpha endpoint `POST /alpha/maws` only accepts
+        `mobileNumber`-based templates and does not
+
+        > support `applicationDate`. The Indonesia financial inquiry product is
+        **not** part of Maw2 - it is
+
+        > served by `POST /beta/maws/requestMaw5` (see Create Maw5) and returns
+        `maw5Items`.
 
 
         ### Supported Template
@@ -11387,6 +11400,21 @@ paths:
         | `mawTpl-bfc93eb72d24860bf62429a1dd06708d` (deprecated) | IN (India),
         MX (Mexico), PH (Philippines),ID (Indonesia),CO (Colombia),TH (Thailand)
         | `mobileNumber`, `countryCode` |
+
+
+        **Optional parameters**
+
+
+        | Template ID     | Parameter         |
+        Description                                                                                                                                                       
+        |
+
+        |-----------------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+        | `tpl-maw002001` | `applicationDate` | The application date to evaluate
+        as of (`yyyy-MM-dd`). Only records dated on or before this date are
+        returned. Defaults to today when omitted. Applies to all markets of this
+        template. |
 
 
         ### Sandbox Test Values
@@ -11595,12 +11623,25 @@ paths:
     post:
       summary: Create Maw2
       operationId: create-beta-maw2
-      description: >-
+      description: >
         ## Create a Maw2 object.  
 
         This endpoint requires **four mandatory parameters**:  
 
         `consent`, `mobileNumber`, `countryCode`, and `templateId`.
+
+
+        > **Scope:** the template table below describes the Maw2 endpoint `POST
+        /beta/maws/requestMaw2`.
+
+        > The Alpha endpoint `POST /alpha/maws` only accepts
+        `mobileNumber`-based templates and does not
+
+        > support `applicationDate`. The Indonesia financial inquiry product is
+        **not** part of Maw2 - it is
+
+        > served by `POST /beta/maws/requestMaw5` (see Create Maw5) and returns
+        `maw5Items`.
 
 
         ### Supported Template
@@ -11619,6 +11660,21 @@ paths:
         | `mawTpl-bfc93eb72d24860bf62429a1dd06708d` (deprecated) | IN (India),
         MX (Mexico), PH (Philippines),ID (Indonesia),CO (Colombia),TH (Thailand)
         | `mobileNumber`, `countryCode` |
+
+
+        **Optional parameters**
+
+
+        | Template ID     | Parameter         |
+        Description                                                                                                                                                       
+        |
+
+        |-----------------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+        | `tpl-maw002001` | `applicationDate` | The application date to evaluate
+        as of (`yyyy-MM-dd`). Only records dated on or before this date are
+        returned. Defaults to today when omitted. Applies to all markets of this
+        template. |
 
 
         ### Sandbox Test Values
@@ -11751,6 +11807,18 @@ paths:
                   templateId: tpl-maw002001
                   mobileNumber: '639559991234'
                   countryCode: PH
+              tpl-maw002001-with-applicationDate:
+                value:
+                  consent:
+                    type: Terms And Conditions
+                    version: 1
+                    consentedWith: I agree to the terms and conditions.
+                    consentedAt: '2021-04-14T09:30:24Z'
+                    consentTemplateId: null
+                  templateId: tpl-maw002001
+                  mobileNumber: '639559991234'
+                  countryCode: PH
+                  applicationDate: '2021-04-14'
   /beta/maws/requestMaw3:
     post:
       summary: Create Maw3
@@ -12013,6 +12081,165 @@ paths:
                   idNumber: '4561234567'
                   idType: TIN
                   gaid: ''
+  /beta/maws/requestMaw5:
+    post:
+      summary: Create Maw5
+      operationId: create-beta-maw5
+      description: >
+        ## Create a Maw5 object.  
+
+        This endpoint creates a MAW5 record and requires `consent`,
+        `countryCode`, `templateId`, plus **either** `mobileNumber` **or**
+        `idType` + `idNumber`.
+
+
+        > **Scope:** this description covers `POST /beta/maws/requestMaw5` only.
+        MAW2 templates are
+
+        > documented on the Create Maw2 page; the two responses are different
+        objects (`maw5Items` vs
+
+        > `maw2Items`). The Alpha endpoint `POST /alpha/maws` does not support
+        MAW5.
+
+
+        ### Supported Template
+
+
+        | Template ID    | Region(s)       | Required
+        Parameters                                          |
+
+        |----------------|-----------------|--------------------------------------------------------------|
+
+        | `tpl-maw5-001` | ID (Indonesia)  | `mobileNumber` **or** (`idType` +
+        `idNumber`), `countryCode` |
+
+
+        **Input rules for `tpl-maw5-001`**
+
+
+        - Provide **exactly one** of `mobileNumber` or `idType` + `idNumber`.
+        Sending both, or neither, returns `code = INVALID_PARAMETERS`.
+
+        - `idType` only supports `NATIONAL_ID`.
+
+        - `idNumber` must be the 16-digit Indonesian national ID (NIK). A hashed
+        NIK is **not** supported.
+
+        - `countryCode` must be `ID`.
+
+        - `mobileNumber` accepts plain text (e.g. `628119994321`) or
+        `MD5(countryCode + mobileNumber)`.
+
+        - `applicationDate` is not supported by this endpoint.
+
+
+        ### Sandbox Test Values
+
+
+        | Parameter    | Value           | Expected Response      |
+
+        |--------------|-----------------|------------------------|
+
+        | templateId   | `tpl-maw5-001`  |                        |
+
+        | countryCode  | `ID`            |                        |
+
+        | mobileNumber | `628119994321`  | `resultCode = SUCCESS` |
+
+
+        Mock inquiry data is returned **only when `mobileNumber` matches the
+        documented test value**. Requests that use `idType` / `idNumber` (NIK),
+        or any other mobile number, return `resultCode = NO_DATA` with an empty
+        `maw5Items` array.
+
+
+        `resultCode` is `SUCCESS` when at least one inquiry is returned, and
+        `NO_DATA` when the subject has no inquiries in the returned window. Both
+        are `status: COMPLETED`.
+      tags:
+        - Maws (Beta)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BetaMawPostResponse'
+              examples:
+                tpl-maw5-001:
+                  value:
+                    code: OK
+                    message: Success
+                    requestId: 7c2e1f3a-9b4d-4e5f-8a1b-2c3d4e5f6a7b
+                    data:
+                      id: maw-3f1c0a9d2b7e4c51a8d6e0f2b4c7a913
+                      createdAt: '2026-11-27T04:00:02Z'
+                      status: COMPLETED
+                      resultCode: SUCCESS
+                      resultMessage: Success!
+                      type: MAW5
+                      requestMeta:
+                        mobileNumber: '628119994321'
+                        countryCode: ID
+                        templateId: tpl-maw5-001
+                        consent:
+                          type: Terms And Conditions
+                          version: 1
+                          consentedWith: I agree to the terms and conditions.
+                          consentedAt: '2026-11-27T04:00:00Z'
+                          consentTemplateId: null
+                      maw2Items: []
+                      maw3Items: []
+                      maw5Items:
+                        - date: '2025-08-23'
+                          platformId: 89b67c
+                        - date: '2025-08-22'
+                          platformId: 89b67c
+                        - date: '2025-07-30'
+                          platformId: b255f6
+                        - date: '2025-07-11'
+                          platformId: f2ead5
+                        - date: '2025-07-11'
+                          platformId: b6f0b8
+                        - date: '2025-07-11'
+                          platformId: b255f6
+                        - date: '2025-07-11'
+                          platformId: 392aec
+                        - date: '2025-07-08'
+                          platformId: f2ead5
+                        - date: '2025-03-11'
+                          platformId: 9db06f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BetaMaw5PostRequest'
+            examples:
+              tpl-maw5-001:
+                value:
+                  consent:
+                    type: Terms And Conditions
+                    version: 1
+                    consentedWith: I agree to the terms and conditions.
+                    consentedAt: '2026-11-27T04:00:00Z'
+                    consentTemplateId: null
+                  templateId: tpl-maw5-001
+                  countryCode: ID
+                  mobileNumber: '628119994321'
+              tpl-maw5-001-nik:
+                value:
+                  consent:
+                    type: Terms And Conditions
+                    version: 1
+                    consentedWith: I agree to the terms and conditions.
+                    consentedAt: '2026-11-27T04:00:00Z'
+                    consentTemplateId: null
+                  templateId: tpl-maw5-001
+                  countryCode: ID
+                  idType: NATIONAL_ID
+                  idNumber: '1610084912060002'
   /beta/maws:
     get:
       summary: List Maws
@@ -13944,8 +14171,7 @@ paths:
         Supplying more attributes produces a richer result: several output
         fields (for
 
-        example the digital identity pair scores and `phoneIntelligence`) are
-        only populated when
+        example the identity pair scores and `mobile`) are only populated when
 
         the corresponding input is present.
 
@@ -14050,39 +14276,48 @@ paths:
                           interpretation: higher_is_riskier
                           reasonCodes:
                             - rank: 1
-                              code: '00001'
-                              description: Email Tenure
+                              code: EM-I1001
+                              description: Email address is new or barely on record
                               effect: increased_risk
-                        digitalIdentity:
+                        identityConsistency:
                           overallScore: 40
                           confidenceLevel: Moderate Confidence
-                        phoneIntelligence:
+                        mobile:
                           countryCode: '63'
                           geo: PH
                           type: MOBILE
-                          isPossible: true
-                          isValid: true
-                        deviceIntelligence:
+                          possible: true
+                          valid: true
+                        email:
+                          exists: 4
+                          firstSeenDate: '2026-10-14'
+                          firstSeenDays: 18
+                          checksLast7dCount: 0
+                          domain:
+                            name: getsmileapi.com
+                            exists: 1
+                            country: US
+                        device:
                           deviceId: 781bb39c94f349db9984a9cee5c444ff
                           deviceIdConfidence: 100
                           matchResult: success
                           result: success
                           riskScore: 0
                           worstRiskScore: 0
+                          wow64: false
+                          lastUpdatedDate: '2026-11-02'
                           proxyDetected: true
-                        networkIntelligence:
-                          trueIp:
-                            address: 58.34.228.58
-                            country: CN
-                            riskScore: 0
+                        ip:
+                          origin:
+                            address: 112.198.24.66
+                            country: PH
+                            sourcePort: 51234
+                            lastUpdatedDate: '2026-11-02'
                           geoDiscrepancy: false
+                          linkedToMultipleEmails: false
                         sessionBehavior:
                           timeOnPageMs: 487258
-                          unknownSession: false
-                        policyEngine:
-                          score: 0
-                          reviewStatus: pass
-                          riskRating: neutral
+                          deviceNotProfiled: false
         '400':
           $ref: '#/components/responses/Standard-Errors'
         '401':
@@ -23826,6 +24061,15 @@ components:
             Fixed to `tpl-maw002001`. You can request the specific templateId
             from Smile if need.
           example: tpl-maw002001
+        applicationDate:
+          type: string
+          format: date
+          description: >-
+            The application date to evaluate as of. Only records dated on or
+            before this date are returned. The format is yyyy-MM-dd. Defaults to
+            today when omitted. Applies to all markets supported by this
+            template.
+          example: '2026-10-28'
         consent:
           $ref: '#/components/schemas/Consent'
     BetaMaw2PostRequest2:
@@ -23868,6 +24112,7 @@ components:
       enum:
         - MAW2
         - MAW3
+        - MAW5
     MawIdType:
       type: string
       description: Subject's ID type.  `Required`.
@@ -23882,6 +24127,44 @@ components:
         - PASSPORT
         - DRIVER_LICENSE
         - PHILSYS
+    BetaMaw5PostRequest:
+      type: object
+      description: >-
+        MAW5 request body. Provide exactly one of `mobileNumber` or `idType` +
+        `idNumber`. Only `NATIONAL_ID` is supported for `idType`, and `idNumber`
+        must be a 16-digit Indonesian NIK (hashed NIK is not supported).
+        `applicationDate` is not supported by this template.
+      required:
+        - consent
+        - templateId
+        - countryCode
+      properties:
+        mobileNumber:
+          type: string
+          description: >-
+            Subject's mobile number. `Conditional`. Provide either
+            `mobileNumber` or `idType` + `idNumber`, not both. Must start with
+            country code i.e. 628119994321, and no leading zeros. MD5‑encrypted
+            input is accepted with the format `MD5(countryCode + mobileNumber)`
+            i.e. `MD5(628119994321)`.
+          example: '628119994321'
+        idType:
+          $ref: '#/components/schemas/MawIdType'
+        idNumber:
+          type: string
+          description: >-
+            Subject's 16-digit Indonesian national ID (NIK). `Conditional`.
+            Required when `idType` is provided, and only `idType = NATIONAL_ID`
+            is supported. Cannot be MD5‑encrypted.
+          example: '1610084912060002'
+        countryCode:
+          $ref: '#/components/schemas/RefCountry'
+        templateId:
+          type: string
+          description: Fixed to `tpl-maw5-001`.
+          example: tpl-maw5-001
+        consent:
+          $ref: '#/components/schemas/Consent'
     BetaMaw3Tpl1PostRequest:
       type: object
       required:
@@ -23993,16 +24276,21 @@ components:
         - $ref: '#/components/schemas/BetaMaw3Tpl1PostRequest'
         - $ref: '#/components/schemas/BetaMaw3Tpl2PostRequest'
         - $ref: '#/components/schemas/BetaMaw3Tpl3PostRequest'
+        - $ref: '#/components/schemas/BetaMaw5PostRequest'
       discriminator:
         propertyName: templateId
         mapping:
           tpl-maw002001: '#/components/schemas/BetaMaw2PostRequest1'
+          tpl-maw5-001: '#/components/schemas/BetaMaw5PostRequest'
           tpl-maw004001: '#/components/schemas/BetaMaw3Tpl1PostRequest'
           tpl-maw004002: '#/components/schemas/BetaMaw3Tpl2PostRequest'
           tpl-maw004003: '#/components/schemas/BetaMaw3Tpl3PostRequest'
           mawTpl-bfc93eb72d24860bf62429a1dd06708d: '#/components/schemas/BetaMaw2PostRequest2'
     BetaMaw2Item:
       type: object
+      description: >-
+        A Maw item. Shared by `maw2Items` (MAW2) and `maw5Items` (MAW5); the two
+        arrays have the same element structure by construction.
       required:
         - platformId
         - source
@@ -24012,9 +24300,10 @@ components:
           $ref: '#/components/schemas/RefDate'
         level:
           type: string
+          nullable: true
           description: >-
             The level of the item. 1 - whitelist 2 - secondary whitelist, 3 -
-            normal, 4 - greylist, 5 - blacklist
+            normal, 4 - greylist, 5 - blacklist. `null` when source is `query`.
         platformId:
           type: string
           description: Unique ID for the platform.
@@ -24023,7 +24312,10 @@ components:
           description: The duration of the item. It will have value if source is seat.
         source:
           type: string
-          description: 'The source of the item. Possible values are: seat, voice, sms.'
+          description: >-
+            The source of the item. Possible values are: seat, voice, sms,
+            query. `query` means a financial institution made an inquiry on the
+            subject.
         platformTags:
           type: array
           default: []
@@ -24051,6 +24343,20 @@ components:
             - STRING
             - NUMBER
             - BOOLEAN
+    BetaMaw5Item:
+      type: object
+      description: >-
+        A MAW5 inquiry item. Only the inquiry date and the institution are
+        exposed: MAW5 items never carry a level, source or duration.
+      required:
+        - platformId
+        - date
+      properties:
+        date:
+          $ref: '#/components/schemas/RefDate'
+        platformId:
+          type: string
+          description: Unique ID for the financial institution that made the inquiry.
     BetaMaw:
       type: object
       required:
@@ -24094,6 +24400,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BetaMaw3Item'
+        maw5Items:
+          type: array
+          description: >-
+            Items returned for MAW5 requests. MAW5 items only expose the inquiry
+            date, the institution and its tags - no level, source or duration.
+            Empty for MAW2 and MAW3 requests.
+          items:
+            $ref: '#/components/schemas/BetaMaw5Item'
     BetaMawPostResponse:
       title: Beta Maw Post Response
       type: object
@@ -25207,9 +25521,8 @@ components:
       type: object
       description: >-
         Every attribute is optional on its own, but the more you supply the
-        richer the result. Fields such as the digital identity pair scores and
-        `phoneIntelligence` are only populated when the corresponding input is
-        present.
+        richer the result. Fields such as the identity consistency pair scores
+        and `mobile` are only populated when the corresponding input is present.
       properties:
         transactionId:
           type: string
@@ -25261,51 +25574,72 @@ components:
         line1:
           type: string
           nullable: true
+          description: >-
+            First line of the street address sent in your request, returned for
+            reference.
         line2:
           type: string
           nullable: true
+          description: >-
+            Second line of the street address sent in your request (unit,
+            building, floor). Null if not sent.
         city:
           type: string
           nullable: true
+          description: City or municipality sent in your request.
         region:
           type: string
           nullable: true
+          description: >-
+            Province, state or region sent in your request (ISO 3166-2 code
+            where provided).
         zip:
           type: string
           nullable: true
+          description: Postal code sent in your request.
         country:
           type: string
           nullable: true
-        isForwardingAddress:
+          description: Two-letter ISO 3166-1 country sent in your request.
+        highRisk:
           type: boolean
           nullable: true
-          description: Whether the shipping address is a mail-forwarding address.
+          description: >-
+            Whether the shipping address is flagged as a high-risk delivery
+            address. Null when the risk could not be determined.
+          example: false
     ShieldApplicantSummary:
       title: Shield Applicant Summary
       type: object
-      description: >-
-        Output fields derived from the applicant, as opposed to the raw
-        submitted inputs.
       properties:
         fullName:
           type: string
-          description: Full name derived from the submitted first and last name.
+          description: >-
+            Applicant's name exactly as sent in your request, returned for
+            reference.
           example: owen_smile
         emailDomain:
           type: string
-          description: Domain part of the submitted email address.
+          description: >-
+            Part of the submitted email address after the @ sign, e.g.
+            gmail.com.
           example: getsmileapi.com
         shippingAddress:
           $ref: '#/components/schemas/ShieldShippingAddress'
     ShieldScoreRange:
       title: Shield Score Range
       type: object
+      required:
+        - min
+        - max
       properties:
         min:
           type: integer
+          description: Floor of riskScore.value. Always 1.
           example: 1
         max:
           type: integer
+          description: Ceiling of riskScore.value. Always 999.
           example: 999
     ShieldReasonCode:
       title: Shield Reason Code
@@ -25313,37 +25647,50 @@ components:
       properties:
         rank:
           type: integer
-          description: Position of this reason code in the list.
+          description: >-
+            Order of influence for this factor, starting at 1 for the factor
+            that moved the score most. Up to six factors are listed.
           example: 1
         code:
           type: string
-          example: '00001'
+          pattern: ^[A-Z]{2}-[RIX]\d{4}$
+          description: >-
+            Smile reason code for the factor, such as EM-R1001: two letters for
+            the category, a letter for the direction (R lowered the risk, I
+            raised it, X has no direction), then four digits. See the
+            reason-code list.
+          example: EM-I1001
         description:
           type: string
-          example: Email Tenure
+          description: >-
+            Short label for the factor in plain words, e.g. the age of the email
+            address.
+          example: Email address is new or barely on record
         effect:
           type: string
+          nullable: true
           enum:
             - increased_risk
             - reduced_risk
-          description: Whether this reason code increased or reduced the risk score.
+          description: >-
+            Which way the factor moved the score. Possible values:
+            increased_risk, reduced_risk, null (factor with no direction).
           example: increased_risk
     ShieldRiskScore:
       title: Shield Risk Score
       type: object
       required:
         - value
+        - range
         - interpretation
       properties:
         value:
           type: integer
           minimum: 1
           maximum: 999
-          description: >
-            The fraud risk score. **This is the only field that should drive an
-            approval decision.** A higher value means higher risk. Smile policy
-            score, review status and risk rating stay at their defaults and do
-            not reflect the applicant's risk.
+          description: >-
+            Score from 1 to 999 for the chance that the applicant falls behind
+            on early repayments. Higher means riskier.
           example: 968
         range:
           $ref: '#/components/schemas/ShieldScoreRange'
@@ -25351,97 +25698,195 @@ components:
           type: string
           enum:
             - higher_is_riskier
-          description: Indicates the scoring direction.
+          description: Tells you how to read riskScore.value. Always higher_is_riskier.
           example: higher_is_riskier
         reasonCodes:
           type: array
-          description: Reason codes contributing to the score, ordered by rank.
+          description: >-
+            List of the factors that most influenced riskScore.value (up to
+            six), strongest first.
           items:
             $ref: '#/components/schemas/ShieldReasonCode'
-    ShieldDigitalIdentityPairScores:
-      title: Shield Digital Identity Pair Scores
+    ShieldIdentityConsistencyPairScores:
+      title: Shield Identity Link Scores
       type: object
-      description: >
-        Confidence that two attributes belong to the same identity, each on a
-        0-100 scale. A score is only populated when **both** attributes of the
-        pair were submitted, so most entries are `null` for sparse requests.
       properties:
         emailToFullName:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the email address and the full
+            name submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 61
         emailToLastName:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the email address and the
+            surname submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 61
         emailToPhone:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the email address and the phone
+            number submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 50
         emailToBillingAddress:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the email address and the
+            billing address submitted for this applicant are linked to the same
+            person. Higher means a stronger link. Null if either value was
+            missing or there is no shared history.
           example: 41
         emailToIp:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the email address and the IP
+            address submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 50
-        emailToShippingAddress:
-          type: integer
-          nullable: true
         ipToFullName:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the IP address and the full
+            name submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 30
         ipToLastName:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the IP address and the surname
+            submitted for this applicant are linked to the same person. Higher
+            means a stronger link. Null if either value was missing or there is
+            no shared history.
           example: 30
         ipToPhone:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the IP address and the phone
+            number submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 50
         ipToBillingAddress:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the IP address and the billing
+            address submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 42
-        ipToShippingAddress:
-          type: integer
-          nullable: true
         phoneToFullName:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the phone number and the full
+            name submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 41
         phoneToLastName:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the phone number and the
+            surname submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 30
         phoneToBillingAddress:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the phone number and the
+            billing address submitted for this applicant are linked to the same
+            person. Higher means a stronger link. Null if either value was
+            missing or there is no shared history.
           example: 36
-        phoneToShippingAddress:
-          type: integer
-          nullable: true
         billingAddressToFullName:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the billing address and the
+            full name submitted for this applicant are linked to the same
+            person. Higher means a stronger link. Null if either value was
+            missing or there is no shared history.
           example: 18
         billingAddressToLastName:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the billing address and the
+            surname submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
           example: 14
+        emailToShippingAddress:
+          type: integer
+          nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the email address and the
+            shipping address submitted for this applicant are linked to the same
+            person. Higher means a stronger link. Null if either value was
+            missing or there is no shared history.
+        ipToShippingAddress:
+          type: integer
+          nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the IP address and the shipping
+            address submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
+        phoneToShippingAddress:
+          type: integer
+          nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the phone number and the
+            shipping address submitted for this applicant are linked to the same
+            person. Higher means a stronger link. Null if either value was
+            missing or there is no shared history.
         shippingAddressToBillingAddress:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the shipping address and the
+            billing address submitted for this applicant are linked to the same
+            person. Higher means a stronger link. Null if either value was
+            missing or there is no shared history.
         shippingAddressToFullName:
           type: integer
           nullable: true
+          description: >-
+            Score from 0 to 100 for how strongly the shipping address and the
+            full name submitted for this applicant are linked to the same
+            person. Higher means a stronger link. Null if either value was
+            missing or there is no shared history.
         shippingAddressToLastName:
           type: integer
           nullable: true
-    ShieldDigitalIdentity:
-      title: Shield Digital Identity
+          description: >-
+            Score from 0 to 100 for how strongly the shipping address and the
+            surname submitted for this applicant are linked to the same person.
+            Higher means a stronger link. Null if either value was missing or
+            there is no shared history.
+    ShieldIdentityConsistency:
+      title: Shield Identity Consistency
       type: object
       properties:
         overallScore:
@@ -25449,497 +25894,666 @@ components:
           nullable: true
           minimum: 0
           maximum: 100
-          description: Overall confidence score across all attribute pair scores.
+          description: >-
+            Score from 0 to 100 for how consistently the submitted details
+            (name, email, phone, IP and addresses) point to one real person.
+            Higher means more consistent. Null when none of the pairs could be
+            scored.
           example: 40
         confidenceLevel:
           type: string
           nullable: true
           description: >-
-            Textual confidence band, for example `Very High Confidence`, `High
-            Confidence`, `Moderate Confidence` or `Low Confidence`.
+            Band for identityConsistency.overallScore. Possible values: Very
+            High Confidence, High Confidence, Moderate Confidence, Low
+            Confidence, Very Low Confidence. Null when no pair could be scored.
           example: Moderate Confidence
         pairScores:
-          $ref: '#/components/schemas/ShieldDigitalIdentityPairScores'
-    ShieldPhoneIntelligence:
-      title: Shield Phone Intelligence
+          $ref: '#/components/schemas/ShieldIdentityConsistencyPairScores'
+    ShieldMobile:
+      title: Shield Mobile
       type: object
-      description: >
-        Derived from `phoneNumber`. Every field in this object is absent when
-        the request does not include a phone number.
       properties:
         carrierName:
           type: string
           nullable: true
           description: >-
-            Mobile network operator the phone number is registered to (for
-            example Smart, Globe, DITO).
+            Telco currently serving the phone number, e.g. the mobile network
+            operator.
           example: Smart Communications
         carrierType:
           type: string
           nullable: true
           description: >-
-            Line type reported by the carrier lookup (for example mobile,
-            landline, voip).
+            Kind of line according to the carrier lookup, such as mobile,
+            fixed_line, prepaid, voip or toll_free. Null if unknown.
           example: mobile
         registrationCity:
           type: string
           nullable: true
           description: >-
-            City where the phone number is registered. Nationwide mobile numbers
-            return "Countrywide".
+            City tied to where the number was originally allocated or activated.
+            This is not the subscriber's current location.
           example: Countrywide
         countryCode:
           type: string
           nullable: true
-          description: International dialling country code, without the leading plus sign.
+          description: >-
+            Dialling prefix of the number's country, without the + sign (63 for
+            the Philippines). Derived from the submitted phone number.
           example: '63'
         geo:
           type: string
           nullable: true
-          description: ISO 3166-1 alpha-2 country code of the phone number.
+          description: >-
+            Two-letter ISO 3166-1 country for the phone number, derived from its
+            dialling prefix.
           example: PH
         type:
           type: string
           nullable: true
-          enum:
-            - MOBILE
-            - FIXED_LINE
-            - FIXED_LINE_OR_MOBILE
-            - VOIP
-            - TOLL_FREE
-            - PAGER
-            - PERSONAL_NUMBER
-            - VOICE_MAIL
-            - UNKNOWN
+          description: >-
+            Category of the phone number under its country's numbering plan.
+            Possible values: MOBILE, FIXED_LINE, FIXED_LINE_OR_MOBILE, VOIP,
+            TOLL_FREE, PAGER, PERSONAL_NUMBER, VOICE_MAIL, UNKNOWN. Any other
+            value is returned unchanged.
           example: MOBILE
-        isPossible:
+        possible:
           type: boolean
           nullable: true
-          description: Whether the phone number is structurally possible.
+          description: >-
+            Whether the phone number has a plausible length and shape for its
+            country. A possible number is not necessarily assigned; see isValid.
           example: true
-        isValid:
+        valid:
           type: boolean
           nullable: true
-          description: Whether the phone number is valid and dialable.
+          description: >-
+            Whether the phone number falls inside an allocated range of its
+            country's numbering plan, so it could be dialled.
           example: true
-    ShieldEmailIntelligence:
-      title: Shield Email Intelligence
-      type: object
-      properties:
-        lastSeenDate:
-          type: string
-          format: date-time
-          nullable: true
-          description: >-
-            Most recent date this email address was seen in the intelligence
-            network.
-          example: '2026-11-01T00:00:00Z'
-        velocity7DaysOrgCount:
-          type: integer
-          nullable: true
-          description: >-
-            Number of distinct organisations that saw this email address in the
-            last 7 days.
-          example: 3
-        lastFlaggedDate:
-          type: string
-          format: date-time
-          nullable: true
-          description: >-
-            Date this email address was last flagged for fraud. Null if never
-            flagged.
-          example: null
-        fraudFlagSourceIndustry:
-          type: string
-          nullable: true
-          description: >-
-            Industry of the network member that flagged this email address. Null
-            if never flagged.
-          example: null
-        exists:
-          type: integer
-          nullable: true
-          description: >-
-            Whether the queried email address exists. `1` yes, `2` no, `3` not
-            anymore, `4` not sure.
-          example: 4
-        firstSeenDate:
-          type: string
-          format: date-time
-          nullable: true
-          description: Date and time the email address was first seen, in ISO 8601 UTC.
-          example: '2026-10-14T03:54:26Z'
-        firstSeenDays:
-          type: integer
-          nullable: true
-          description: Number of days since the email address was first seen.
-          example: 18
-        ownerName:
-          type: string
-          nullable: true
-          example: null
-        ownerNameMatch:
-          type: integer
-          nullable: true
-          description: Whether the email owner name matches the submitted name.
-          example: 4
-        velocity7Days:
-          type: integer
-          nullable: true
-          description: Number of times the email address was seen in the last seven days.
-          example: 0
-        previouslySeenWithIp:
+        linkedToMultipleEmails:
           type: boolean
           nullable: true
+          description: >-
+            Whether more than one email address has been submitted with the
+            applicant's phone number.
           example: false
-        previouslySeenWithName:
-          type: boolean
-          nullable: true
-          example: true
-        previouslySeenWithPhone:
-          type: boolean
-          nullable: true
-          example: false
-        multipleDevicesForEmail:
-          type: boolean
-          nullable: true
-          example: true
-        multipleNamesForEmail:
-          type: boolean
-          nullable: true
-          example: true
-        multiplePhonesForEmail:
-          type: boolean
-          nullable: true
-          example: false
-        fraudType:
-          type: string
-          nullable: true
-          description: Fraud category reported for the email address, when any.
-          example: ''
-        nonEarlyPaymentDefaultFraudFlag:
-          type: boolean
-          nullable: true
-          example: false
-    ShieldDomainIntelligence:
-      title: Shield Domain Intelligence
+    ShieldEmailDomain:
+      title: Shield Email Domain
       type: object
       properties:
         name:
           type: string
           nullable: true
+          description: >-
+            Domain the submitted email address belongs to, e.g. yahoo.com or a
+            company domain.
           example: getsmileapi.com
         exists:
           type: integer
           nullable: true
           description: >-
-            Whether the email domain exists. `1` yes, `2` no, `3` not anymore,
-            `4` not sure.
+            Whether the email address's domain is still registered and in use.
+            Possible values: 1 (in use), 2 (never existed), 3 (existed but now
+            lapsed), 4 (could not be confirmed).
           example: 1
-        company:
-          type: string
-          nullable: true
-          example: ''
         country:
           type: string
           nullable: true
-          description: ISO 3166-1 alpha-2 country code of the domain registration.
+          description: Country the email domain is registered to, as an ISO 3166 code.
           example: US
         createdDate:
           type: string
-          format: date-time
+          format: date
           nullable: true
-          description: Date and time the domain was created, in ISO 8601 UTC.
-          example: '2021-03-22T08:35:38Z'
+          description: >-
+            Registration date of the domain (ISO 8601 UTC). If no registration
+            date is available, Smile Shield uses the date the domain first
+            appeared in its data. Null if neither is known.
+          example: '2021-03-22'
         ageDays:
           type: integer
           nullable: true
-          description: Age of the domain in days.
+          description: Days since email.domain.createdDate.
           example: 2044
         categoryCode:
           type: string
           nullable: true
+          description: >-
+            Numeric code for the type of company behind the email domain. Null
+            if unknown.
           example: '30432'
-    ShieldFuzzyDevice:
-      title: Shield Fuzzy Device
-      type: object
-      description: Fuzzy device matching result, a looser match than the exact device ID.
-      properties:
-        deviceId:
+        company:
           type: string
           nullable: true
-        deviceIdConfidence:
-          type: number
-          format: double
+          description: >-
+            Organisation that owns the email domain, where known. Shows REDACTED
+            FOR PRIVACY when the owner hides registration details.
+    ShieldEmail:
+      title: Shield Email
+      type: object
+      properties:
+        exists:
+          type: integer
           nullable: true
+          description: >-
+            Whether the mailbox behind the email address is live. Possible
+            values: 1 (live), 2 (never existed), 3 (existed but now closed), 4
+            (could not be confirmed).
+          example: 4
         firstSeenDate:
           type: string
           format: date
           nullable: true
+          description: >-
+            Earliest date on record for this email address in Smile Shield's
+            data (ISO 8601 UTC). If the address has never appeared before, this
+            is the request date.
+          example: '2026-10-14'
+        firstSeenDays:
+          type: integer
+          nullable: true
+          description: >-
+            Days since firstSeenDate. 0 means the email address is new to Smile
+            Shield.
+          example: 18
+        lastSeenDate:
+          type: string
+          format: date
+          nullable: true
+          description: >-
+            Most recent time any organisation checked this email address through
+            Smile Shield (UTC).
+          example: '2026-11-01'
+        ownerNameMatch:
+          type: integer
+          nullable: true
+          description: >-
+            How the on-record owner name compares with the applicant name you
+            sent. Possible values: 1 (full match), 2 (partial match), 3 (no
+            match), 4 (no owner on record). Null if first or last name was not
+            sent.
+          example: 4
+        checksLast7dCount:
+          type: integer
+          nullable: true
+          description: >-
+            Number of checks on this email address across Smile Shield in the
+            past 7 days.
+          example: 0
+        checkingOrgsLast7dCount:
+          type: integer
+          nullable: true
+          description: >-
+            Number of different organisations that checked this email address in
+            the past 7 days.
+          example: 3
+        linkedToIp:
+          type: boolean
+          nullable: true
+          description: >-
+            Whether this email address and the applicant's IP address have
+            appeared together in earlier checks.
+          example: false
+        linkedToName:
+          type: boolean
+          nullable: true
+          description: >-
+            Whether this email address and the applicant's full name have
+            appeared together in earlier checks.
+          example: true
+        linkedToPhone:
+          type: boolean
+          nullable: true
+          description: >-
+            Whether this email address and the applicant's phone number have
+            appeared together in earlier checks.
+          example: false
+        linkedToMultipleDevices:
+          type: boolean
+          nullable: true
+          description: Whether this email address has been used from more than one device.
+          example: true
+        linkedToMultipleNames:
+          type: boolean
+          nullable: true
+          description: >-
+            Whether more than one full name has been submitted with this email
+            address.
+          example: true
+        linkedToMultiplePhones:
+          type: boolean
+          nullable: true
+          description: >-
+            Whether more than one phone number has been submitted with this
+            email address.
+          example: false
+        otherFraudReported:
+          type: boolean
+          nullable: true
+          description: >-
+            Whether this email address has been reported for fraud other than
+            early payment default, such as identity theft or a synthetic
+            identity.
+          example: false
+        ownerName:
+          type: string
+          nullable: true
+          description: >-
+            Name on record for the person behind this email address, where one
+            is known. Null otherwise.
+        lastFlaggedDate:
+          type: string
+          format: date
+          nullable: true
+          description: >-
+            When any organisation last reported this email address, either as
+            fraudulent or as genuine (UTC). Null if it has never been reported.
+        lastReportIndustry:
+          type: string
+          nullable: true
+          description: >-
+            Sector of the organisation that made the latest report on this email
+            address. Read together with fraudType. Null if never reported.
+            Possible values: Airline, Banking and Financial Services, Consumer
+            Electronics, Credit Bureau, Cryptocurrency, Data and Analytics,
+            Digital Advertising, Digital Wallet, E-commerce Platform,
+            Entertainment and Media, Events, Fashion and Jewellery, Food and
+            Beverage, Fraud Prevention, Gaming, Healthcare, Hospitality,
+            Insurance, Logistics and Shipping, Manufacturing, Marketing and CRM,
+            Payment Processing, Recruitment and Employment, Remittance and Money
+            Transfer, Retail, Technology, Telecommunications, Ticketing, Travel,
+            Wholesale and Distribution. Any other value is returned unchanged.
+        fraudType:
+          type: string
+          nullable: true
+          description: >-
+            Category of the latest fraud report on this email address. When
+            several organisations reported it, the newest report is shown. Null
+            if never reported. Possible values: Card Not Present Fraud, Customer
+            Dispute (Chargeback), First Party Fraud, First Payment Default,
+            Identity Theft (Fraud Application), Identity Theft (Account Take
+            Over), Suspected Fraud (Not Confirmed), Synthetic ID, Other.
+        domain:
+          $ref: '#/components/schemas/ShieldEmailDomain'
+    ShieldProbabilisticDevice:
+      title: Shield Probabilistic Device
+      type: object
+      properties:
+        deviceId:
+          type: string
+          nullable: true
+          description: >-
+            Backup device ID worked out purely from the device's
+            characteristics, with nothing stored on the device. It can still
+            recognise a returning device after cookies are wiped or in private
+            browsing.
+        deviceIdConfidence:
+          type: number
+          format: double
+          nullable: true
+          description: >-
+            Likelihood that probabilisticMatch.deviceId refers to the same
+            physical device seen before, as a decimal value. Higher means more
+            certain.
+        firstSeenDate:
+          type: string
+          format: date
+          nullable: true
+          description: >-
+            Date the characteristics-based device ID was first observed
+            (yyyy-MM-dd).
         lastEventDate:
           type: string
           format: date
           nullable: true
+          description: >-
+            Date of the most recent activity recorded against the
+            characteristics-based device ID (yyyy-MM-dd).
         lastUpdatedDate:
           type: string
           format: date
           nullable: true
+          description: >-
+            Date the stored profile for the characteristics-based device ID was
+            last refreshed (yyyy-MM-dd).
+          example: '2026-11-02'
         matchResult:
           type: string
           nullable: true
+          description: >-
+            Outcome of building the characteristics-based identity. Possible
+            values: success, new_device, not_enough_attributes.
         result:
           type: string
           nullable: true
+          description: >-
+            Whether history exists for the characteristics-based device ID.
+            Possible values: success (found), not found (no earlier activity).
         riskScore:
           type: integer
           nullable: true
+          description: >-
+            Score from −100 to +100 for the reputation of the
+            characteristics-based device ID. Higher means lower risk.
         worstRiskScore:
           type: integer
           nullable: true
-    ShieldDeviceIntelligence:
-      title: Shield Device Intelligence
+          description: >-
+            Lowest score the characteristics-based device ID has ever had, from
+            0 (neutral) to −100 (highest risk).
+    ShieldDevice:
+      title: Shield Device
       type: object
-      description: >
-        Derived from the device profiling session identified by the Shield
-        session. Fields are empty or `null` when the session was never profiled.
       properties:
-        browserVersion:
-          type: string
-          nullable: true
-          description: Full browser version string detected on the device.
-          example: 156.0.8078.48
-        cpuArchitecture:
-          type: string
-          nullable: true
-          description: CPU architecture reported by the browser (for example arm, x86).
-          example: arm
-        cpuBitness:
-          type: integer
-          nullable: true
-          description: CPU bitness reported by the browser (32 or 64).
-          example: 64
-        isWow64:
-          type: boolean
-          nullable: true
-          description: Whether a 32-bit browser is running on 64-bit Windows.
-          example: false
         deviceId:
           type: string
           nullable: true
+          description: >-
+            Stable ID for the applicant's browser or app install. It relies on
+            markers stored on the device, so it identifies the same device on
+            later visits until those markers are cleared.
           example: 781bb39c94f349db9984a9cee5c444ff
         deviceIdConfidence:
           type: integer
           nullable: true
+          description: >-
+            Certainty of the deviceId match, as a probability. It is 100 both
+            when a known device is recognised and when a new ID is issued.
           example: 100
         firstSeenDate:
           type: string
           format: date
           nullable: true
+          description: Date Smile Shield first observed this device (yyyy-MM-dd).
           example: '2026-10-23'
         firstSeenDays:
           type: integer
           nullable: true
+          description: >-
+            Days since this device was first observed. 0 means it was never seen
+            before. Null if unknown.
           example: 10
         lastEventDate:
           type: string
           format: date
           nullable: true
+          description: >-
+            Date of the most recent activity recorded for this device
+            (yyyy-MM-dd).
           example: '2026-11-02'
         lastUpdatedDate:
           type: string
           format: date
           nullable: true
+          description: >-
+            Date Smile Shield last refreshed its stored profile of this device
+            (yyyy-MM-dd).
           example: '2026-11-02'
         matchResult:
           type: string
           nullable: true
           description: >-
-            Device match result. Values: `success`, `new_device`,
-            `not_enough_attribs`.
+            Outcome of building the device identity. Possible values: success,
+            new_device, not_enough_attributes (too little device data was
+            collected, so no deviceId is returned).
           example: success
         result:
           type: string
           nullable: true
-          description: 'Result of the device ID search. Values: `success`, `not found`.'
+          description: >-
+            Whether Smile Shield holds history for this device. Possible values:
+            success (history exists), not found (no earlier activity).
           example: success
         riskScore:
           type: integer
           nullable: true
+          description: >-
+            Score from −100 to +100 for the device's reputation. Higher means
+            lower risk, the reverse of riskScore.value.
           example: 0
         worstRiskScore:
           type: integer
           nullable: true
+          description: >-
+            Lowest score this device has ever had, from 0 (neutral) to −100
+            (highest risk).
           example: 0
         newLocation:
           type: boolean
           nullable: true
+          description: >-
+            Whether the device's origin IP now resolves to a different place
+            from its previous visit.
           example: false
-        velocity30Days:
+        checksLast30dCount:
           type: integer
           nullable: true
+          description: >-
+            Number of checks on this device across Smile Shield over the last 30
+            days. Reported up to a maximum of 120; null if unknown.
           example: 5
         proxyDetected:
           type: boolean
           nullable: true
+          description: Whether the device appears to route its traffic through a proxy.
           example: true
         seenWithBlocklistedIp:
           type: boolean
           nullable: true
+          description: >-
+            Whether this device, paired with the IP used for this application,
+            is on a shared fraud block list.
           example: false
-        multipleEmailsForDevice:
+        linkedToMultipleEmails:
           type: boolean
           nullable: true
+          description: Whether more than one email address has been used from this device.
           example: false
-        fuzzy:
-          $ref: '#/components/schemas/ShieldFuzzyDevice'
+        browserVersion:
+          type: string
+          nullable: true
+          description: Full browser name and version string reported by the device.
+          example: 156.0.8078.48
+        cpuArchitecture:
+          type: string
+          nullable: true
+          description: >-
+            Processor family reported by the browser through user-agent client
+            hints, e.g. x86 or arm.
+          example: arm
+        cpuBitness:
+          type: integer
+          nullable: true
+          description: >-
+            Processor word size reported through user-agent client hints, in
+            bits (32 or 64).
+          example: 64
+        wow64:
+          type: boolean
+          nullable: true
+          description: Whether a 32-bit browser is running on 64-bit Windows.
+          example: false
+        probabilisticMatch:
+          $ref: '#/components/schemas/ShieldProbabilisticDevice'
     ShieldIpIntelligence:
       title: Shield IP Intelligence
       type: object
       properties:
-        sourcePort:
-          type: integer
-          nullable: true
-          description: Source port of the connection. Only populated on `trueIp`.
-          example: 51234
-        regionCode:
-          type: string
-          nullable: true
-          description: ISO region code (the `region` field holds the name).
-          example: NCR
-        asn:
-          type: integer
-          nullable: true
-          description: Autonomous System Number of the IP.
-          example: 9299
-        organizationType:
-          type: string
-          nullable: true
-          description: >-
-            Type of organization owning the IP (for example Internet Service
-            Provider, Hosting).
-          example: Internet Service Provider
-        isHostingFacility:
-          type: boolean
-          nullable: true
-          description: Whether the IP belongs to a hosting / data-centre facility.
-          example: false
         address:
           type: string
           nullable: true
-          example: 58.34.228.58
+          description: IP address of this block, IPv4 or IPv6.
+          example: 112.198.24.66
         city:
           type: string
           nullable: true
-          example: shanghai
+          description: City the IP geolocates to.
+          example: Pasig City
         region:
           type: string
           nullable: true
-          example: shanghai shi
+          description: Province, state or region the IP geolocates to.
+          example: National Capital Region
+        regionCode:
+          type: string
+          nullable: true
+          description: >-
+            Two-letter subdivision code for the IP. Only filled for United
+            States and Canada IPs; null elsewhere.
+          example: NCR
         postalCode:
           type: string
           nullable: true
-          example: '200000'
+          description: Postal code of the city the IP geolocates to.
+          example: '1600'
         country:
           type: string
           nullable: true
-          description: ISO 3166-1 alpha-2 country code.
-          example: CN
+          description: Two-letter ISO 3166-1 country the IP geolocates to.
+          example: PH
         latitude:
           type: number
           format: double
           nullable: true
-          example: 31.22847
+          description: North–south position of the IP, in decimal degrees.
+          example: 14.573454
         longitude:
           type: number
           format: double
           nullable: true
-          example: 121.47021
+          description: East–west position of the IP, in decimal degrees.
+          example: 121.085042
         isp:
           type: string
           nullable: true
-          example: china telecom (group)
+          description: Internet provider that the IP is registered to.
+          example: Globe Telecom
         organization:
           type: string
           nullable: true
-          example: chinanet shanghai province network
+          description: Company or body that the IP range is assigned to.
+          example: Globe Telecom Inc.
+        asn:
+          type: integer
+          nullable: true
+          description: Autonomous System Number of the network announcing the IP.
+          example: 4775
         connectionType:
           type: string
           nullable: true
+          description: Access technology behind the IP, e.g. dsl, cable or mobile wireless.
           example: dsl
         lineSpeed:
           type: string
           nullable: true
+          description: >-
+            Rough bandwidth class for the IP. Possible values: high, medium,
+            low.
           example: medium
         routingType:
           type: string
           nullable: true
+          description: Path traffic from the IP takes to reach the internet.
           example: fixed
-        isHome:
+        residential:
           type: boolean
           nullable: true
+          description: Whether the IP looks like a residential connection.
           example: true
+        hosted:
+          type: boolean
+          nullable: true
+          description: >-
+            Whether the IP sits in a data centre or hosting provider rather than
+            with an end user.
+          example: false
+        organizationType:
+          type: string
+          nullable: true
+          description: Kind of organisation that owns the IP range.
+          example: Internet Service Provider
         firstSeenDate:
           type: string
           format: date
           nullable: true
+          description: Date Smile Shield first observed the IP (yyyy-MM-dd).
           example: '2026-02-09'
         lastEventDate:
           type: string
           format: date
           nullable: true
+          description: Date of the most recent activity recorded for the IP (yyyy-MM-dd).
           example: '2026-11-02'
         lastUpdatedDate:
           type: string
           format: date
           nullable: true
+          description: >-
+            Date Smile Shield last refreshed its stored profile of the IP
+            (yyyy-MM-dd).
           example: '2026-11-02'
         riskScore:
           type: integer
           nullable: true
+          description: >-
+            Score from −100 to +100 for the reputation of the IP. Higher means
+            lower risk, the reverse of riskScore.
           example: 0
         worstRiskScore:
           type: integer
           nullable: true
+          description: >-
+            Lowest score the IP has ever had, from 0 (neutral) to −100 (highest
+            risk).
           example: 0
         result:
           type: string
           nullable: true
-          description: 'Result of the IP lookup. Values: `success`, `not found`.'
+          description: >-
+            Whether Smile Shield holds history for the IP. Possible values:
+            success (history exists), not found (no history).
           example: success
-    ShieldNetworkIntelligence:
-      title: Shield Network Intelligence
+        sourcePort:
+          type: integer
+          nullable: true
+          description: >-
+            Network port the connection used on the origin IP side; only
+            populated for `ip.origin`, usually null for the other IP blocks.
+          example: 51234
+    ShieldIp:
+      title: Shield IP
       type: object
       properties:
-        proxyIp:
+        proxy:
           $ref: '#/components/schemas/ShieldIpIntelligence'
-        dnsIp:
+        dns:
           $ref: '#/components/schemas/ShieldIpIntelligence'
         deviceConnectionType:
           type: string
           nullable: true
-          description: >
-            Physical connection type measured from the browser session (for
-            example Ethernet or modem, Wi-Fi, cellular). Compare with the IP
-            `connectionType` to spot proxies.
+          description: >-
+            Connection type picked up through the browser's real-time
+            communication (WebRTC) check, such as Ethernet, Wi-Fi or cellular.
           example: Wi-Fi
-        trueIp:
+        origin:
           $ref: '#/components/schemas/ShieldIpIntelligence'
-        inputIp:
+        input:
           $ref: '#/components/schemas/ShieldIpIntelligence'
         geoDiscrepancy:
           type: boolean
           nullable: true
           description: >-
-            Whether the true IP and the input IP resolve to different
-            geographies.
+            Whether the origin IP and the IP sent in your request resolve to
+            different places.
           example: false
-        multipleEmailsForIp:
+        linkedToMultipleEmails:
           type: boolean
           nullable: true
-          example: false
-        multipleEmailsForPhone:
-          type: boolean
-          nullable: true
+          description: >-
+            Whether more than one email address has been used from the
+            applicant's IP address.
           example: false
     ShieldSessionBehavior:
       title: Shield Session Behavior
@@ -25948,33 +26562,18 @@ components:
         timeOnPageMs:
           type: integer
           nullable: true
-          description: Time the applicant spent on the page, in milliseconds.
+          description: >-
+            Milliseconds the applicant spent on the page carrying the
+            device-profiling script before leaving or closing it.
           example: 487258
-        unknownSession:
+        deviceNotProfiled:
           type: boolean
           nullable: true
           description: >-
-            Whether the device used to make the application could not be
-            profiled.
+            Whether no device data could be gathered for this application, for
+            example because the profiling script did not run. If so, most device
+            and IP fields are empty.
           example: false
-    ShieldPolicyEngine:
-      title: Shield Policy Engine
-      type: object
-      properties:
-        score:
-          type: integer
-          nullable: true
-          example: 0
-        reviewStatus:
-          type: string
-          nullable: true
-          description: Review status mapped from the policy score. Defaults to `pass`.
-          example: pass
-        riskRating:
-          type: string
-          nullable: true
-          description: Risk rating mapped from the policy score. Defaults to `neutral`.
-          example: neutral
     ShieldAssessmentResult:
       title: Shield Assessment Result
       type: object
@@ -25983,22 +26582,18 @@ components:
           $ref: '#/components/schemas/ShieldApplicantSummary'
         riskScore:
           $ref: '#/components/schemas/ShieldRiskScore'
-        digitalIdentity:
-          $ref: '#/components/schemas/ShieldDigitalIdentity'
-        phoneIntelligence:
-          $ref: '#/components/schemas/ShieldPhoneIntelligence'
-        emailIntelligence:
-          $ref: '#/components/schemas/ShieldEmailIntelligence'
-        domainIntelligence:
-          $ref: '#/components/schemas/ShieldDomainIntelligence'
-        deviceIntelligence:
-          $ref: '#/components/schemas/ShieldDeviceIntelligence'
-        networkIntelligence:
-          $ref: '#/components/schemas/ShieldNetworkIntelligence'
+        identityConsistency:
+          $ref: '#/components/schemas/ShieldIdentityConsistency'
+        mobile:
+          $ref: '#/components/schemas/ShieldMobile'
+        email:
+          $ref: '#/components/schemas/ShieldEmail'
+        device:
+          $ref: '#/components/schemas/ShieldDevice'
+        ip:
+          $ref: '#/components/schemas/ShieldIp'
         sessionBehavior:
           $ref: '#/components/schemas/ShieldSessionBehavior'
-        policyEngine:
-          $ref: '#/components/schemas/ShieldPolicyEngine'
     ShieldAssessment:
       title: Shield Assessment
       type: object

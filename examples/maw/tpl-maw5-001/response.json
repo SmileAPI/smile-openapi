@@ -1,0 +1,65 @@
+{
+  "code": "OK",
+  "message": "Success",
+  "requestId": "7c2e1f3a-9b4d-4e5f-8a1b-2c3d4e5f6a7b",
+  "data": {
+    "id": "maw-3f1c0a9d2b7e4c51a8d6e0f2b4c7a913",
+    "createdAt": "2026-11-27T04:00:02Z",
+    "status": "COMPLETED",
+    "resultCode": "SUCCESS",
+    "resultMessage": "Success!",
+    "type": "MAW5",
+    "requestMeta": {
+      "templateId": "tpl-maw5-001",
+      "countryCode": "ID",
+      "mobileNumber": "628119994321",
+      "consent": {
+        "type": "Terms And Conditions",
+        "version": 1.0,
+        "consentedWith": "I agree to the terms and conditions.",
+        "consentedAt": "2026-11-27T04:00:00Z",
+        "consentTemplateId": null
+      }
+    },
+    "maw3Items": [],
+    "maw2Items": [],
+    "maw5Items": [
+      {
+        "date": "2025-08-23",
+        "platformId": "89b67c"
+      },
+      {
+        "date": "2025-08-22",
+        "platformId": "89b67c"
+      },
+      {
+        "date": "2025-07-30",
+        "platformId": "b255f6"
+      },
+      {
+        "date": "2025-07-11",
+        "platformId": "f2ead5"
+      },
+      {
+        "date": "2025-07-11",
+        "platformId": "b6f0b8"
+      },
+      {
+        "date": "2025-07-11",
+        "platformId": "b255f6"
+      },
+      {
+        "date": "2025-07-11",
+        "platformId": "392aec"
+      },
+      {
+        "date": "2025-07-08",
+        "platformId": "f2ead5"
+      },
+      {
+        "date": "2025-03-11",
+        "platformId": "9db06f"
+      }
+    ]
+  }
+}
